@@ -10,8 +10,8 @@
 %endif
 
 Name:		slapi-nis
-Version:	0.49
-Release:	1%{?dist}
+Version:	0.52
+Release:	4%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -36,7 +36,7 @@ BuildRequires:	tcp_wrappers
 %if 0%{?fedora} > 14 || 0%{?rhel} > 6
 BuildRequires:	libtirpc-devel
 %endif
-%if 0%{?rhel} > 0
+%if 0%{?rhel} > 0 && 0%{?rhel} < 7
 ExclusiveArch:	x86_64 %{ix86}
 %endif
 
@@ -85,6 +85,30 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.52-4
+- Mass rebuild 2014-01-24
+
+* Mon Jan 20 2014 Nalin Dahyabhai <nalin@redhat.com> - 0.52-3
+- remove ExclusiveArch if %%{rhel} is 7 or higher, because 389-ds-base gets
+  built for everything now (#1055711)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.52-2
+- Mass rebuild 2013-12-27
+
+* Mon Dec 16 2013 Nalin Dahyabhai <nalin@redhat.com> - 0.52-1
+- correctly reflect whether or not we're built with transaction support in
+  the module's nsslapd-pluginVersion attribute
+- fix a couple of should've-used-memmove()-instead-of-memcpy() cases which
+  would hit when removing maps or groups of maps (#1043546/#1043638)
+
+* Mon Dec  9 2013 Nalin Dahyabhai <nalin@redhat.com> - 0.51-1
+- fix another request argument memory leak in NIS server (#1040159)
+- fix miscellaneous items found by static analysis
+
+* Tue Oct  1 2013 Nalin Dahyabhai <nalin@redhat.com> - 0.50-1
+- if we get an EPIPE while registering with rpcbind, try to reconnect and
+  retransmit before giving up
+
 * Thu Sep 19 2013 Nalin Dahyabhai <nalin@redhat.com> - 0.49-1
 - add {nis,schema-compat}-ignore-subtree and -restrict-subtree settings,
   which should let us avoid deadlocks when tasks are modifying data in
