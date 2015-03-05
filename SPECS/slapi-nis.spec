@@ -10,20 +10,23 @@
 %endif
 
 Name:		slapi-nis
-Version:	0.52
-Release:	4%{?dist}
+Version:	0.54
+Release:	2%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
 URL:		http://slapi-nis.fedorahosted.org/
 Source0:	https://fedorahosted.org/releases/s/l/slapi-nis/slapi-nis-%{version}.tar.gz
 Source1:	https://fedorahosted.org/releases/s/l/slapi-nis/slapi-nis-%{version}.tar.gz.sig
+Patch0:		slapi-nis-use-slapi_entry_find_attr.patch
+Patch1:		slapi-nis-ID-views-ignore-searches-for-views-outside-the-subtrees.patch
+Patch2:		slapi-nis-schema-compat-support-ID-overrides-in-bind-callback.patch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:	389-ds-base-devel, %{ldap_impl}-devel
 BuildRequires:	nspr-devel, nss-devel, /usr/bin/rpcgen
 %if 0%{?fedora} > 18 || 0%{?rhel} > 6
 BuildRequires:	libsss_nss_idmap-devel
-%define sss_nss_opts --with-sss-nss-idmap
+%define sss_nss_opts --with-sss-nss-idmap --with-idviews
 %else
 %define sss_nss_opts %{nil}
 %endif
@@ -55,6 +58,9 @@ for attributes from multiple entries in the tree.
 
 %prep
 %setup -q
+%patch0 -p1
+%patch1 -p1
+%patch2 -p1
 
 %build
 %configure --disable-static --with-tcp-wrappers --with-ldap=%{ldap_impl} \
@@ -85,6 +91,22 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Thu Oct 30 2014 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-2
+- Complete ID views support to BIND operation
+- Ignore ID views outside schema-compat subtrees
+- Use 389-ds API compatible with RHEL 7.0
+- Resolves: #1151436
+
+* Mon Oct 13 2014 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-1
+- Add support for IDM's ID views
+- Allow searching SSSD-provided users as memberUid case-insensitevly
+- Resolves: #1151436
+
+* Tue Sep  9 2014 Nalin Dahyabhai <nalin@redhat.com> - 0.52-5
+- backport correction to the default settings for hosts.byname and
+  hosts.byaddr NIS maps, so that their data items start with the host's
+  address rather than a name (#1090948)
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.52-4
 - Mass rebuild 2014-01-24
 
