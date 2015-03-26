@@ -11,7 +11,7 @@
 
 Name:		slapi-nis
 Version:	0.54
-Release:	2%{?dist}
+Release:	3%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -21,12 +21,15 @@ Source1:	https://fedorahosted.org/releases/s/l/slapi-nis/slapi-nis-%{version}.ta
 Patch0:		slapi-nis-use-slapi_entry_find_attr.patch
 Patch1:		slapi-nis-ID-views-ignore-searches-for-views-outside-the-subtrees.patch
 Patch2:		slapi-nis-schema-compat-support-ID-overrides-in-bind-callback.patch
+Patch3:		slapi-nis-use-libnss_sss.so.2-explicitly.patch
+Patch4:         slapi-nis-nss-make-sure-to-remember-the-length-of-reallocated.patch
+Patch5:         slapi-nis-nss-Make-sure-default-buffer-for-nsswitch-operations-is-.patch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:	389-ds-base-devel, %{ldap_impl}-devel
 BuildRequires:	nspr-devel, nss-devel, /usr/bin/rpcgen
 %if 0%{?fedora} > 18 || 0%{?rhel} > 6
 BuildRequires:	libsss_nss_idmap-devel
-%define sss_nss_opts --with-sss-nss-idmap --with-idviews
+%define sss_nss_opts --with-sss-nss-idmap
 %else
 %define sss_nss_opts %{nil}
 %endif
@@ -61,7 +64,9 @@ for attributes from multiple entries in the tree.
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
-
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 %build
 %configure --disable-static --with-tcp-wrappers --with-ldap=%{ldap_impl} \
 	--with-nsswitch --with-pam --with-pam-service=system-auth \
@@ -91,6 +96,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Wed Mar 18 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-3
+- Fix CVE-2015-0283
+- Resolves: #1202995
+
 * Thu Oct 30 2014 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-2
 - Complete ID views support to BIND operation
 - Ignore ID views outside schema-compat subtrees
