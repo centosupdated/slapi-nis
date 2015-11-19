@@ -11,7 +11,7 @@
 
 Name:		slapi-nis
 Version:	0.54
-Release:	3%{?dist}
+Release:	5%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -24,6 +24,7 @@ Patch2:		slapi-nis-schema-compat-support-ID-overrides-in-bind-callback.patch
 Patch3:		slapi-nis-use-libnss_sss.so.2-explicitly.patch
 Patch4:         slapi-nis-nss-make-sure-to-remember-the-length-of-reallocated.patch
 Patch5:         slapi-nis-nss-Make-sure-default-buffer-for-nsswitch-operations-is-.patch
+Patch6:         slapi-nis-don-t-search-in-SSSD-when-memberUid-has-no.patch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:	389-ds-base-devel, %{ldap_impl}-devel
 BuildRequires:	nspr-devel, nss-devel, /usr/bin/rpcgen
@@ -67,6 +68,7 @@ for attributes from multiple entries in the tree.
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
+%patch6 -p1
 %build
 %configure --disable-static --with-tcp-wrappers --with-ldap=%{ldap_impl} \
 	--with-nsswitch --with-pam --with-pam-service=system-auth \
@@ -96,6 +98,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Tue Jul 28 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-5
+- Don't lookup groups in SSSD for memberUid without @domain
+- Resolves: #1243823
+
+* Wed Jul 15 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-4
+- Fix CVE-2015-0283 for RHEL 7.2
+- Resolves: #1202996
+
 * Wed Mar 18 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-3
 - Fix CVE-2015-0283
 - Resolves: #1202995
