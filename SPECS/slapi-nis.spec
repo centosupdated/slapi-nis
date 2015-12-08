@@ -11,7 +11,7 @@
 
 Name:		slapi-nis
 Version:	0.54
-Release:	5%{?dist}
+Release:	6%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -25,6 +25,9 @@ Patch3:		slapi-nis-use-libnss_sss.so.2-explicitly.patch
 Patch4:         slapi-nis-nss-make-sure-to-remember-the-length-of-reallocated.patch
 Patch5:         slapi-nis-nss-Make-sure-default-buffer-for-nsswitch-operations-is-.patch
 Patch6:         slapi-nis-don-t-search-in-SSSD-when-memberUid-has-no.patch
+Patch7:		slapi-nis-delay-sending-responses-from-compat-tree-a.patch
+Patch8:		slapi-nis-fix-processing-of-ID-views.patch
+
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:	389-ds-base-devel, %{ldap_impl}-devel
 BuildRequires:	nspr-devel, nss-devel, /usr/bin/rpcgen
@@ -69,6 +72,8 @@ for attributes from multiple entries in the tree.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
+%patch8 -p1
 %build
 %configure --disable-static --with-tcp-wrappers --with-ldap=%{ldap_impl} \
 	--with-nsswitch --with-pam --with-pam-service=system-auth \
@@ -98,6 +103,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Fri Nov 13 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-6
+- delay sending responses from compat tree after map cache search
+- Resolves: #1281748
+- fix processing of ID views
+- Resolves: #1281750, #1281752
+
 * Tue Jul 28 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-5
 - Don't lookup groups in SSSD for memberUid without @domain
 - Resolves: #1243823
