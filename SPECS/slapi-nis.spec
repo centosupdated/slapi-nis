@@ -11,7 +11,7 @@
 
 Name:		slapi-nis
 Version:	0.54
-Release:	6%{?dist}
+Release:	9%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -27,6 +27,17 @@ Patch5:         slapi-nis-nss-Make-sure-default-buffer-for-nsswitch-operations-i
 Patch6:         slapi-nis-don-t-search-in-SSSD-when-memberUid-has-no.patch
 Patch7:		slapi-nis-delay-sending-responses-from-compat-tree-a.patch
 Patch8:		slapi-nis-fix-processing-of-ID-views.patch
+Patch15:	slapi-nis-extmem-0005-slapi-nis-populate-data-trees-asynchronously-after-L.patch
+Patch16:        slapi-nis-extmem-0006-nss-force-lower-case-for-memberUid-attribute-as-per-.patch
+Patch17:        slapi-nis-extmem-0007-slapi-nis-add-support-to-resolve-external-members-of.patch
+Patch18:        slapi-nis-extmem-0008-slapi-nis-process-requests-only-when-initialization-.patch
+Patch19:        slapi-nis-extmem-0009-slapi-nis-serialize-map-cache-initialization.patch
+Patch20:        slapi-nis-extmem-0010-nis-lock-out-accounts-if-nsAccountLock-is-TRUE.patch
+Patch21:        slapi-nis-extmem-0011-idviews-bind-with-original-DN-if-ID-view-does-not-ov.patch
+Patch22:	slapi-nis-priming-0001-wrap-add-wrapped-mutex-support.patch
+Patch23:	slapi-nis-priming-0002-backend-support-backend-shutdown-for-priming-thread-.patch
+Patch24:	slapi-nis-priming-0003-nis-add-backend-shutdown-support-to-stop-priming-thr.patch
+Patch25:	slapi-nis-priming-0004-schema-compat-add-backend-shutdown-support-for-primi.patch
 
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:	389-ds-base-devel, %{ldap_impl}-devel
@@ -74,6 +85,22 @@ for attributes from multiple entries in the tree.
 %patch6 -p1
 %patch7 -p1
 %patch8 -p1
+# patchset for "External membership of IPA groups"
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
+# "Lock out NIS entries with nsAccountLock set to TRUE"
+%patch20 -p1
+# "Support bind with non-overridden uid rdn"
+%patch21 -p1
+# "Wait for priming thread join on shutdown"
+%patch22 -p1
+%patch23 -p1
+%patch24 -p1
+%patch25 -p1
+
 %build
 %configure --disable-static --with-tcp-wrappers --with-ldap=%{ldap_impl} \
 	--with-nsswitch --with-pam --with-pam-service=system-auth \
@@ -103,6 +130,18 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Tue Apr 26 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-9
+- Reworked priming thread shutdown support
+- Resolves: #1327197
+
+* Fri Apr 15 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-8
+- Wait for priming thread to finish before shutdown
+- Resolves: #1327197
+
+* Tue Feb 23 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-7
+- Resolves: #1311257
+- Resolves: #1311012
+
 * Fri Nov 13 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-6
 - delay sending responses from compat tree after map cache search
 - Resolves: #1281748
@@ -115,6 +154,7 @@ rm -rf $RPM_BUILD_ROOT
 
 * Wed Jul 15 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-4
 - Fix CVE-2015-0283 for RHEL 7.2
+
 - Resolves: #1202996
 
 * Wed Mar 18 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-3
