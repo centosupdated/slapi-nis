@@ -11,7 +11,7 @@
 
 Name:		slapi-nis
 Version:	0.54
-Release:	9%{?dist}
+Release:	11%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -38,6 +38,7 @@ Patch22:	slapi-nis-priming-0001-wrap-add-wrapped-mutex-support.patch
 Patch23:	slapi-nis-priming-0002-backend-support-backend-shutdown-for-priming-thread-.patch
 Patch24:	slapi-nis-priming-0003-nis-add-backend-shutdown-support-to-stop-priming-thr.patch
 Patch25:	slapi-nis-priming-0004-schema-compat-add-backend-shutdown-support-for-primi.patch
+Patch26:	slapi-0003-slapi-nis-resolve-IPA-groups-with-fully-qualified-su.patch
 
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:	389-ds-base-devel, %{ldap_impl}-devel
@@ -100,6 +101,8 @@ for attributes from multiple entries in the tree.
 %patch23 -p1
 %patch24 -p1
 %patch25 -p1
+# "Support SSSD 1.14+"
+%patch26 -p1
 
 %build
 %configure --disable-static --with-tcp-wrappers --with-ldap=%{ldap_impl} \
@@ -130,6 +133,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Tue Jul 12 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-11
+- Update SSSD 1.14+ support patch to avoid double free
+- Resolves: #1350309
+
+* Tue Jun 28 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-10
+- Support SSSD 1.14+ when default_domain_suffix is set on IPA master
+- Resolves: #1350309
+
 * Tue Apr 26 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-9
 - Reworked priming thread shutdown support
 - Resolves: #1327197
