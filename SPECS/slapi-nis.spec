@@ -10,38 +10,23 @@
 %endif
 
 Name:		slapi-nis
-Version:	0.54
-Release:	11%{?dist}
+Version:	0.56.0
+Release:	4%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
 URL:		http://slapi-nis.fedorahosted.org/
 Source0:	https://fedorahosted.org/releases/s/l/slapi-nis/slapi-nis-%{version}.tar.gz
 Source1:	https://fedorahosted.org/releases/s/l/slapi-nis/slapi-nis-%{version}.tar.gz.sig
-Patch0:		slapi-nis-use-slapi_entry_find_attr.patch
-Patch1:		slapi-nis-ID-views-ignore-searches-for-views-outside-the-subtrees.patch
-Patch2:		slapi-nis-schema-compat-support-ID-overrides-in-bind-callback.patch
-Patch3:		slapi-nis-use-libnss_sss.so.2-explicitly.patch
-Patch4:         slapi-nis-nss-make-sure-to-remember-the-length-of-reallocated.patch
-Patch5:         slapi-nis-nss-Make-sure-default-buffer-for-nsswitch-operations-is-.patch
-Patch6:         slapi-nis-don-t-search-in-SSSD-when-memberUid-has-no.patch
-Patch7:		slapi-nis-delay-sending-responses-from-compat-tree-a.patch
-Patch8:		slapi-nis-fix-processing-of-ID-views.patch
-Patch15:	slapi-nis-extmem-0005-slapi-nis-populate-data-trees-asynchronously-after-L.patch
-Patch16:        slapi-nis-extmem-0006-nss-force-lower-case-for-memberUid-attribute-as-per-.patch
-Patch17:        slapi-nis-extmem-0007-slapi-nis-add-support-to-resolve-external-members-of.patch
-Patch18:        slapi-nis-extmem-0008-slapi-nis-process-requests-only-when-initialization-.patch
-Patch19:        slapi-nis-extmem-0009-slapi-nis-serialize-map-cache-initialization.patch
-Patch20:        slapi-nis-extmem-0010-nis-lock-out-accounts-if-nsAccountLock-is-TRUE.patch
-Patch21:        slapi-nis-extmem-0011-idviews-bind-with-original-DN-if-ID-view-does-not-ov.patch
-Patch22:	slapi-nis-priming-0001-wrap-add-wrapped-mutex-support.patch
-Patch23:	slapi-nis-priming-0002-backend-support-backend-shutdown-for-priming-thread-.patch
-Patch24:	slapi-nis-priming-0003-nis-add-backend-shutdown-support-to-stop-priming-thr.patch
-Patch25:	slapi-nis-priming-0004-schema-compat-add-backend-shutdown-support-for-primi.patch
-Patch26:	slapi-0003-slapi-nis-resolve-IPA-groups-with-fully-qualified-su.patch
-
+Patch1:		slapi-0001-Move-advance-definition-of-backend_passwdmod_extop-b.patch
+Patch2:		slapi-0002-Initialize-ret-before-use.patch
+Patch3:		slapi-0003-slapi-nis-resolve-IPA-groups-with-fully-qualified-su.patch
+Patch4:		slapi-0004-Declare-int-backend_init_extop-for-reuse-in-plug-sch.patch
+Patch6:		slapi-0006-back-sch-do-not-clobber-target-of-the-pblock-for-idv.patch
+Patch7:		slapi-0007-back-sch-nss-for-users-with-aliases-return-alias-as-.patch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
-BuildRequires:	389-ds-base-devel, %{ldap_impl}-devel
+
+BuildRequires:	389-ds-base-devel >= 1.3.5.6, %{ldap_impl}-devel
 BuildRequires:	nspr-devel, nss-devel, /usr/bin/rpcgen
 %if 0%{?fedora} > 18 || 0%{?rhel} > 6
 BuildRequires:	libsss_nss_idmap-devel
@@ -61,6 +46,7 @@ BuildRequires:	libtirpc-devel
 %if 0%{?rhel} > 0 && 0%{?rhel} < 7
 ExclusiveArch:	x86_64 %{ix86}
 %endif
+Requires: 389-ds-base >= 1.3.5.6
 
 %description
 This package provides two plugins for Red Hat and 389 Directory Server.
@@ -77,32 +63,13 @@ for attributes from multiple entries in the tree.
 
 %prep
 %setup -q
-%patch0 -p1
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
-%patch5 -p1
+# patch 5 is part of patch 3
 %patch6 -p1
 %patch7 -p1
-%patch8 -p1
-# patchset for "External membership of IPA groups"
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-# "Lock out NIS entries with nsAccountLock set to TRUE"
-%patch20 -p1
-# "Support bind with non-overridden uid rdn"
-%patch21 -p1
-# "Wait for priming thread join on shutdown"
-%patch22 -p1
-%patch23 -p1
-%patch24 -p1
-%patch25 -p1
-# "Support SSSD 1.14+"
-%patch26 -p1
 
 %build
 %configure --disable-static --with-tcp-wrappers --with-ldap=%{ldap_impl} \
@@ -133,31 +100,45 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
-* Tue Jul 12 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-11
-- Update SSSD 1.14+ support patch to avoid double free
-- Resolves: #1350309
+* Tue Aug 09 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-4
+- Fixed: UPN-based search for AD users does not match an entry in slapi-nis map cache
+- Resolves: #1361123
+- Fixed: slapi-nis plugin modifies DS data
+- Resolves: #1360245
 
-* Tue Jun 28 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-10
-- Support SSSD 1.14+ when default_domain_suffix is set on IPA master
-- Resolves: #1350309
+* Tue Jul 12 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-3
+- Fix double free in SSSD 1.14+ support
+- Resolves: #1353549
+
+* Mon Jun 20 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-2
+- Fix reported coverity issues
+- Make sure slapi-nis continue to work with SSSD 1.14 when default domain is defined
+- Resolves: #1292148
+
+* Mon Jun 20 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-1
+- New upstream release:
+  - support updating passwords for the users from the primary tree
+  - populate map cache in a separate thread to avoid blocking the DS
+- Resolves: #1292148
 
 * Tue Apr 26 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-9
 - Reworked priming thread shutdown support
 - Resolves: #1327197
-
+ 
 * Fri Apr 15 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-8
 - Wait for priming thread to finish before shutdown
 - Resolves: #1327197
 
+
 * Tue Feb 23 2016 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-7
-- Resolves: #1311257
-- Resolves: #1311012
+- Resolves: #1138797
+- Resolves: #1301300
 
 * Fri Nov 13 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-6
 - delay sending responses from compat tree after map cache search
-- Resolves: #1281748
+- Resolves: #1273587
 - fix processing of ID views
-- Resolves: #1281750, #1281752
+- Resolves: #1277576, #1265465
 
 * Tue Jul 28 2015 Alexander Bokovoy <abokovoy@redhat.com> - 0.54-5
 - Don't lookup groups in SSSD for memberUid without @domain
