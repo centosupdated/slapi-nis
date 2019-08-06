@@ -11,13 +11,13 @@
 
 Name:		slapi-nis
 Version:	0.56.0
-Release:	8%{?dist}
+Release:	12%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
-URL:		http://slapi-nis.fedorahosted.org/
-Source0:	https://fedorahosted.org/releases/s/l/slapi-nis/slapi-nis-%{version}.tar.gz
-Source1:	https://fedorahosted.org/releases/s/l/slapi-nis/slapi-nis-%{version}.tar.gz.sig
+URL:		http://pagure.io/slapi-nis/
+Source0:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz
+Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.sig
 Patch1:		slapi-0001-Move-advance-definition-of-backend_passwdmod_extop-b.patch
 Patch2:		slapi-0002-Initialize-ret-before-use.patch
 Patch3:		slapi-0003-slapi-nis-resolve-IPA-groups-with-fully-qualified-su.patch
@@ -35,6 +35,7 @@ Patch18:	slapi-0017-Fix-nss_sss-callers.patch
 Patch19:	slapi-0018-Clean-up-unused-code.patch
 Patch20:	slapi-0019-Synchronize-nsswitch-backend-code-with-freeIPA.patch
 Patch21:	slapi-0020-Use-extended-SSSD-API-to-signal-that-an-entry-should.patch
+Patch22:	slapi-0100-deadlok-between-write-and-search-operation.patch
 
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -96,6 +97,7 @@ for attributes from multiple entries in the tree.
 %patch19 -p1
 %patch20 -p1
 %patch21 -p1
+%patch22 -p1
 
 %build
 libtoolize -f -c
@@ -131,6 +133,21 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Tue Apr 23 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-12
+- Related: #1435663
+  Covscan fixes
+
+* Wed Mar 27 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-11
+- Fixed: #1435663
+  Additional set of fixes for conflicts over cn=config updates
+
+* Wed Mar 27 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-10
+- Fixed: #1435663
+
+* Wed Dec 05 2018 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-9
+- Fixed: #1502429
+- Update upstream reference to http://pagure.io/slapi-nis/
+
 * Fri Dec 08 2017 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-8
 - Fixed: #1473572
 - Changes of ID overrides now force clearing of affected SSSD cache entries on IPA master
