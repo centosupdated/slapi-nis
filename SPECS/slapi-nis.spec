@@ -11,13 +11,16 @@
 
 Name:		slapi-nis
 Version:	0.56.3
-Release:	1%{?dist}
+Release:	2%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
 URL:		http://pagure.io/slapi-nis/
 Source0:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz
 Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.sig
+Patch1:		slapi-nis-fix-some-of-compiler-warnings.patch
+Patch2:		slapi-nis-Bug-1725845-slapi-nis-crashes-when-returning-an-entr.patch
+
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool
@@ -55,6 +58,8 @@ for attributes from multiple entries in the tree.
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
 
 %build
 autoconf --force
@@ -83,6 +88,10 @@ make check
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Fri Aug 16 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.3-2
+- Resolves rhbz#1741881
+  ns-slapd is crashing intermittently
+
 * Wed Jun 05 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.3-1
 - New upstream release
 - Resolves rhbz#1684563
