@@ -11,7 +11,7 @@
 
 Name:		slapi-nis
 Version:	0.56.0
-Release:	12%{?dist}
+Release:	13%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -36,6 +36,8 @@ Patch19:	slapi-0018-Clean-up-unused-code.patch
 Patch20:	slapi-0019-Synchronize-nsswitch-backend-code-with-freeIPA.patch
 Patch21:	slapi-0020-Use-extended-SSSD-API-to-signal-that-an-entry-should.patch
 Patch22:	slapi-0100-deadlok-between-write-and-search-operation.patch
+Patch23:	slapi-0101-Fix-some-of-compiler-warnings.patch
+Patch24:	slapi-0102-Bug-1725845-slapi-nis-crashes-when-returning-an-entr.patch
 
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -98,6 +100,8 @@ for attributes from multiple entries in the tree.
 %patch20 -p1
 %patch21 -p1
 %patch22 -p1
+%patch23 -p1
+%patch24 -p1
 
 %build
 libtoolize -f -c
@@ -133,6 +137,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Fri Aug 16 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-13
+- Fixed: #1725845
+  ns-slapd is crashing intermittently
+- Compiler fixes
+
 * Tue Apr 23 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-12
 - Related: #1435663
   Covscan fixes
