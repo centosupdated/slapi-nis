@@ -10,16 +10,15 @@
 %endif
 
 Name:		slapi-nis
-Version:	0.56.3
+Version:	0.56.5
 Release:	2%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
 URL:		http://pagure.io/slapi-nis/
 Source0:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz
-Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.sig
-Patch1:		slapi-nis-fix-some-of-compiler-warnings.patch
-Patch2:		slapi-nis-Bug-1725845-slapi-nis-crashes-when-returning-an-entr.patch
+Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.asc
+Patch1:		slapi-nis-bz1832331.patch
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -35,7 +34,7 @@ BuildRequires:	libsss_nss_idmap-devel > 1.16.0-5
 BuildRequires:	pam-devel
 %if (0%{?fedora} > 14 && 0%{?fedora} < 28) || (0%{?rhel} > 6 && 0%{?rhel} < 8)
 BuildRequires:	libtirpc-devel
-%else:
+%else
 BuildRequires:  libnsl2-devel
 %endif
 %if 0%{?fedora} > 27 || 0%{?rhel} > 7
@@ -59,7 +58,6 @@ for attributes from multiple entries in the tree.
 %prep
 %setup -q
 %patch1 -p1
-%patch2 -p1
 
 %build
 autoconf --force
@@ -88,6 +86,15 @@ make check
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Wed May 06 2020 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.5-2
+- Initialize map lock in NIS plugin
+- Resolves: rhbz#1832331
+
+* Mon May 04 2020 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.5-1
+- Upstream release 0.56.5
+- Resolves: rhbz#1751295: (2) When sync-repl is enabled, slapi-nis can deadlock during retrochanglog trimming
+- Resolves: rhbz#1768156: ERR - schemacompat - map rdlock: old way MAP_MONITOR_DISABLED
+
 * Fri Aug 16 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.3-2
 - Resolves rhbz#1741881
   ns-slapd is crashing intermittently
