@@ -10,38 +10,20 @@
 %endif
 
 Name:		slapi-nis
-Version:	0.56.0
-Release:	13%{?dist}
+Version:	0.56.5
+Release:	2%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
 URL:		http://pagure.io/slapi-nis/
 Source0:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz
-Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.sig
-Patch1:		slapi-0001-Move-advance-definition-of-backend_passwdmod_extop-b.patch
-Patch2:		slapi-0002-Initialize-ret-before-use.patch
-Patch3:		slapi-0003-slapi-nis-resolve-IPA-groups-with-fully-qualified-su.patch
-Patch4:		slapi-0004-Declare-int-backend_init_extop-for-reuse-in-plug-sch.patch
-Patch5:		slapi-0005-Double-free-on-ldap-entry-during-priming.patch
-Patch6:		slapi-0006-back-sch-do-not-clobber-target-of-the-pblock-for-idv.patch
-Patch7:		slapi-0007-back-sch-nss-for-users-with-aliases-return-alias-as-.patch
-Patch11:	slapi-0011-Move-a-helper-to-build-DN-to-a-format.c.patch
-Patch12:	slapi-0012-Add-dummy-handler-for-a-related-add-delete-modify-to.patch
-Patch13:	slapi-0013-track-changes-to-ID-overrides-and-evict-map-cache-en.patch
-Patch15:	slapi-0015-configure.ac-detect-extended-NSS-API-provided-by-SSS.patch
-Patch16:	slapi-0016-schema-compat-add-support-for-timeout-based-NSS-quer.patch
-Patch17:	slapi-0017-back-sch-cancel-memberof-retrieval-in-case-of-a-dirs.patch
-Patch18:	slapi-0017-Fix-nss_sss-callers.patch
-Patch19:	slapi-0018-Clean-up-unused-code.patch
-Patch20:	slapi-0019-Synchronize-nsswitch-backend-code-with-freeIPA.patch
-Patch21:	slapi-0020-Use-extended-SSSD-API-to-signal-that-an-entry-should.patch
-Patch22:	slapi-0100-deadlok-between-write-and-search-operation.patch
-Patch23:	slapi-0101-Fix-some-of-compiler-warnings.patch
-Patch24:	slapi-0102-Bug-1725845-slapi-nis-crashes-when-returning-an-entr.patch
+Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.asc
+Patch1:		slapi-nis-bz1832190.patch
 
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
-
-BuildRequires: libtool, automake, autoconf
+BuildRequires:  autoconf
+BuildRequires:  automake
+BuildRequires:  libtool
 BuildRequires:	389-ds-base-devel >= 1.3.5.6, %{ldap_impl}-devel
 BuildRequires:	nspr-devel, nss-devel, /usr/bin/rpcgen
 %if 0%{?fedora} > 18 || 0%{?rhel} > 6
@@ -83,25 +65,6 @@ for attributes from multiple entries in the tree.
 %prep
 %setup -q
 %patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch22 -p1
-%patch23 -p1
-%patch24 -p1
 
 %build
 libtoolize -f -c
@@ -137,6 +100,17 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Wed May 06 2020 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.5-2
+- Initialize map lock in NIS plugin
+- Resolves: rhbz#1832190
+
+* Mon May 04 2020 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.5-1
+- Upstream release 0.56.5
+- Resolves: rhbz#1820124 When sync-repl is enabled, slapi-nis can deadlock during retrochanglog trimming
+- Resolves: rhbz#1820122 ERR - schemacompat - map rdlock: old way MAP_MONITOR_DISABLED
+- Resolves: rhbz#1819018 ipa slapi-nis stack traces review request for LDAP server deadlock
+- Resolves: rhbz#1830894 Memory leak during search of idview overrides
+
 * Fri Aug 16 2019 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.0-13
 - Fixed: #1725845
   ns-slapd is crashing intermittently
