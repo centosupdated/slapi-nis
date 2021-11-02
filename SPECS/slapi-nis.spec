@@ -11,7 +11,7 @@
 
 Name:		slapi-nis
 Version:	0.56.6
-Release:	2%{?dist}
+Release:	2.1%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -19,6 +19,7 @@ URL:		http://pagure.io/slapi-nis/
 Source0:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz
 Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.asc
 Patch1: 	cve-2021-3480-fix.patch
+Patch2:         slapi-nis-bz2003607.patch
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -58,6 +59,7 @@ for attributes from multiple entries in the tree.
 %prep
 %setup -q
 %patch1 -p1
+%patch2 -p1
 
 %build
 autoconf --force
@@ -86,6 +88,9 @@ make check
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Mon Sep 13 2021 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.6-2.1
+- Resolves: rhbz#2003607 - fix memory leak in backend_search_cb
+
 * Wed Apr 07 2021 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.6-2
 - CVE 2021-3480:  idm:DL1/slapi-nis: NULL dereference (DoS) with specially crafted Binding DN
 - Resolves: rhbz#1944713
