@@ -11,7 +11,7 @@
 
 Name:		slapi-nis
 Version:	0.56.6
-Release:	3%{?dist}
+Release:	4%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
 License:	GPLv2
@@ -21,6 +21,7 @@ Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.asc
 Patch1: 	cve-2021-3480-fix.patch
 Patch2:         slapi-nis-bz1978189.patch
 Patch3:         slapi-nis-bz1958909.patch
+Patch4:         slapi-nis-bz2000919.patch
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -62,6 +63,7 @@ for attributes from multiple entries in the tree.
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
+%patch4 -p1
 
 %build
 autoconf --force
@@ -90,6 +92,9 @@ make check
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Mon Sep 13 2021 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.6-4
+- Resolves: rhbz#2000919 - memory leak in backend_search_cb
+
 * Thu Jul 01 2021 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.6-3
 - Resolves: rhbz#1958909 - fix regression for scoped searches in compat tree
 - Resolves: rhbz#1978189 - better handle error response from libsss_nss_idmap
