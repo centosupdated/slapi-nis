@@ -21,7 +21,7 @@ Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.asc
 Patch1: 	cve-2021-3480-fix.patch
 Patch2:         slapi-nis-bz1978189.patch
 Patch3:         slapi-nis-bz1958909.patch
-Patch4:         slapi-nis-bz1967906.patch
+Patch4:         slapi-nis-bz2000919.patch
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -93,7 +93,7 @@ make check
 
 %changelog
 * Mon Sep 13 2021 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.6-4
-- Resolves: rhbz#1967906 - fix memory leak in backend_search_cb
+- Resolves: rhbz#2000919 - memory leak in backend_search_cb
 
 * Thu Jul 01 2021 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.6-3
 - Resolves: rhbz#1958909 - fix regression for scoped searches in compat tree
