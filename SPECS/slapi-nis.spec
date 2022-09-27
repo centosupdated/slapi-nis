@@ -10,15 +10,13 @@
 %endif
 
 Name:		slapi-nis
-Version:	0.56.7
-Release:	4%{?dist}
+Version:	0.60.0
+Release:	2%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
-License:	GPLv2
+License:	GPLv3
 URL:		http://pagure.io/slapi-nis/
 Source0:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz
 Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.asc
-Patch1:         slapi-nis-bz1979623.patch
-Patch2:         slapi-nis-bz1979619.patch
 
 BuildRequires: make
 BuildRequires:  autoconf
@@ -58,8 +56,6 @@ for attributes from multiple entries in the tree.
 
 %prep
 %setup -q
-%patch1 -p1
-%patch2 -p1
 
 %build
 autoconf --force
@@ -87,6 +83,19 @@ make check
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Sun Aug 21 2022 Alexander Bokovoy <abokovoy@redhat.com> - 0.60.0-2
+- Rebuild to fix changelog
+- Related: rhbz#2117299
+
+* Sat Aug 20 2022 Alexander Bokovoy <abokovoy@redhat.com> - 0.60.0-1
+- upstream release 0.60.0
+- Change license from GPLv2 to GPLv3+ to follow 389-ds licensing
+- Fix ID views integration
+- Fix base scope lookups
+- Bump NIS max dgram size to 8KB by default instead of 1KB
+- Resolves: rhbz#2117299
+  Allow to rebuild the compat tree
+
 * Fri Jan 21 2022 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.7-4
 - Rebuild against libnsl 2.0.0
 - Related: rhbz#2039220
