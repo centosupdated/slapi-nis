@@ -10,17 +10,14 @@
 %endif
 
 Name:		slapi-nis
-Version:	0.56.5
-Release:	4%{?dist}
+Version:	0.60.0
+Release:	1%{?dist}
 Summary:	NIS Server and Schema Compatibility plugins for Directory Server
 Group:		System Environment/Daemons
-License:	GPLv2
+License:	GPLv3
 URL:		http://pagure.io/slapi-nis/
 Source0:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz
 Source1:	https://releases.pagure.org/slapi-nis/slapi-nis-%{version}.tar.gz.asc
-Patch1:		slapi-nis-bz1832190.patch
-Patch2:		slapi-nis-fix-valgrind-issues.patch
-Patch3: 	cve-2021-3480-fix.patch
 
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:  autoconf
@@ -66,9 +63,6 @@ for attributes from multiple entries in the tree.
 
 %prep
 %setup -q
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
 
 %build
 libtoolize -f -c
@@ -104,6 +98,16 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/nisserver-plugin-defs
 
 %changelog
+* Wed Sep 09 2022 Alexander Bokovoy <abokovoy@redhat.com> - 0.60.0-1
+- upstream release 0.60.0
+- Change license from GPLv2 to GPLv3+ to follow 389-ds licensing
+- Resolves: rhbz#1978748
+  Release adds following fixes:
+  - Fix ID views integration
+  - Fix base scope lookups
+  - Bump NIS max dgram size to 8KB by default instead of 1KB
+  - Allow to rebuild the compat tree
+
 * Wed Apr 07 2021 Alexander Bokovoy <abokovoy@redhat.com> - 0.56.5-4
 - CVE 2021-3480:  slapi-nis: NULL dereference (DoS) with specially crafted Binding DN
 - Resolves: rhbz#1942937
